@@ -1,0 +1,2 @@
+# Synthetic signing value used only by the offline API test.
+f96f311cb576287f84e59c2c97a9132880cf77d5:backend/tests/api.test.ts:generic-api-key:27

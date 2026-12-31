@@ -1,3 +1,4 @@
+import http from 'node:http';
 import { main } from '../src/main';
 
 test('starts the HTTP server and shuts down cleanly', async () => {
@@ -10,7 +11,7 @@ test('starts the HTTP server and shuts down cleanly', async () => {
     const address = running.server.address();
     if (!address || typeof address === 'string') throw new Error('Server did not start');
     await new Promise<void>((resolve, reject) => {
-      const http = require('node:http') as typeof import('node:http');
+      
       http.get('http://127.0.0.1:' + address.port + '/api/health', (response) => {
         response.resume();
         response.on('end', () => {
