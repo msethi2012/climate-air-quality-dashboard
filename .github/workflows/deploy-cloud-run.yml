@@ -1,0 +1,39 @@
+# Manual deployment, disabled unless ENABLE_CLOUD_RUN_DEPLOY=true.
+name: Deploy to Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: Cloud Run region
+        default: us-central1
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: vars.ENABLE_CLOUD_RUN_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: \${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: \${{ secrets.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and deploy
+        env:
+          PROJECT: \${{ secrets.GCP_PROJECT_ID }}
+          SERVICE_ACCOUNT: \${{ secrets.GCP_SERVICE_ACCOUNT }}
+          REGION: \${{ inputs.region }}
+        run: |
+          IMAGE="\${REGION}-docker.pkg.dev/\${PROJECT}/clearsky/climate-air-quality-dashboard:\${GITHUB_SHA}"
+          gcloud builds submit --config cloudbuild.yaml --substitutions "_IMAGE=\${IMAGE}" .
+          gcloud run deploy climate-air-quality-dashboard \
+            --image "\${IMAGE}" \
+            --region "\${REGION}" \
+            --allow-unauthenticated \
+            --service-account "\${SERVICE_ACCOUNT}" \
+            --set-env-vars "APP_MODE=live,SECRETS_PROVIDER=google,GCP_PROJECT=\${PROJECT},GCP_LOCATION=global,TRUST_PROXY=1"
