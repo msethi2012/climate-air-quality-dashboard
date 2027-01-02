@@ -1,7 +1,7 @@
 # ClearSky — Climate & Air Quality Dashboard
 
 [![CI](https://github.com/msethi2012/climate-air-quality-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/msethi2012/climate-air-quality-dashboard/actions/workflows/ci.yml)
-[![Backend coverage](https://img.shields.io/badge/backend%20coverage-99.44%25%20lines-brightgreen)](#testing)
+[![Backend coverage](https://img.shields.io/badge/backend%20coverage-99.54%25%20lines-brightgreen)](#testing)
 
 A full-stack climate and air-quality dashboard with user sign-in. It combines keyless [Open-Meteo](https://open-meteo.com/) weather and air-quality data with a LangGraph.js agent powered by Gemini on Vertex AI. The whole app runs offline in mock mode without any cloud account or API key.
 
@@ -12,6 +12,8 @@ A full-stack climate and air-quality dashboard with user sign-in. It combines ke
 1. **Weather & Air Quality** — search cities, view current weather, US and European AQI, six pollutants, the next 24 hours and a five-day forecast. Compare cities, find the daytime hour with the lowest AQI, and save favorite cities to your account.
 2. **AI Climate Insights** — ask questions in natural language. The agent calls tools for current conditions, forecasts, outdoor planning, city comparisons and your saved cities. Answers preserve conversation history and show the tool results used.
 
+3. **Historical climate trends** — explore annual temperature, precipitation, hot days and seasonal rainfall from 2010 to 2025 using the [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api). Switch chart metrics, choose a city and year range, and download annual data as CSV.
+
 ## Architecture
 
 ~~~mermaid
@@ -21,6 +23,8 @@ flowchart LR
     API --> Registry[Authenticated module registry]
     Registry --> Climate[Weather & Air Quality module]
     Registry --> Insights[AI Climate Insights module]
+    Registry --> History[Historical climate trends module]
+    History --> Archive[Open-Meteo archive / recorded daily history]
     Insights --> Graph[LangGraph.js agent]
     Graph --> Gemini[Gemini on Vertex AI / offline mock model]
     Graph -->|validated tool calls| Climate
@@ -126,11 +130,20 @@ Open http://localhost:8080.
 | GET | /api/modules/climate/report?name=Delhi&latitude=28.6139&longitude=77.2090 | Climate report |
 | POST | /api/modules/climate/compare | Compare 2–6 locations |
 | GET, POST, DELETE | /api/modules/climate/favorites | Manage saved cities |
+| GET | /api/modules/history/report?name=Delhi&latitude=28.6139&longitude=77.2090&startYear=2016&endYear=2025 | Historical annual and seasonal climate trends |
 | GET | /api/modules/insights/tools | List agent tools |
 | POST | /api/modules/insights/ask | Ask a question with \`question\` and \`city\` |
 | GET, DELETE | /api/modules/insights/history | Read or clear your conversation history |
 
 Send \`Authorization: Bearer <token>\` for all module endpoints. Passwords are hashed with scrypt.
+
+### Historical climate details
+
+`GET /api/modules/history/report` requires authentication. It accepts `name`, optional `country`, `latitude`, `longitude`, and optional `startYear` and `endYear`. Years must be between 2010 and 2025; the default is 2016–2025.
+
+The module aggregates daily observations into annual and monthly statistics. Temperature anomalies are relative to the average annual temperature of the selected period. The trend is a linear regression expressed in °C per decade. Hot days have a maximum temperature of at least 35°C; wet days have at least 1 mm of precipitation. Missing observations are excluded rather than counted as zero.
+
+Live history responses use the existing cache duration. Offline mode includes compressed recordings of daily Open-Meteo responses for the six preset cities, recorded on 2 January 2027. The AI assistant can also request these trends through the `get_historical_climate` tool. If an existing deployment explicitly sets `ENABLED_MODULES`, add `history` to that list to enable the module.
 
 ## Secrets & configuration
 
@@ -165,7 +178,7 @@ Open-Meteo requires no API key. Vertex AI and Google Secret Manager use Applicat
 | \`CORS_ORIGINS\` | localhost:5173 and 127.0.0.1:5173 | Comma-separated allowed browser origins |
 | \`CACHE_TTL_SECONDS\` | \`600\` | Climate report cache lifetime |
 | \`TRUST_PROXY\` | \`0\` | Number of trusted reverse proxies |
-| \`ENABLED_MODULES\` | \`climate,insights\` | Modules to load |
+| \`ENABLED_MODULES\` | \`climate,insights,history\` | Modules to load |
 
 ## Testing
 
