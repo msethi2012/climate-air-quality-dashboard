@@ -44,7 +44,7 @@ describe('HTTP API', () => {
     const health = await request(instance.app).get('/api/health').expect(200);
     expect(health.body).toEqual({ status: 'ok', dataMode: 'mock', aiMode: 'mock', database: 'memory' });
     const modules = await get('/api/modules').expect(200);
-    expect(modules.body.modules.map((m: { id: string }) => m.id)).toEqual(['climate', 'insights']);
+    expect(modules.body.modules.map((m: { id: string }) => m.id)).toEqual(['climate', 'insights', 'history']);
     const demo = await request(instance.app).get('/api/auth/demo').expect(200);
     expect(demo.body.enabled).toBe(true);
   });
@@ -132,7 +132,7 @@ describe('HTTP API', () => {
 
   test('stores and clears insight history per user', async () => {
     const tools = await get('/api/modules/insights/tools').expect(200);
-    expect(tools.body.tools).toHaveLength(5);
+    expect(tools.body.tools).toHaveLength(6);
     const history = await get('/api/modules/insights/history').expect(200);
     expect(history.body.insights.length).toBe(5);
     expect((await get('/api/modules/insights/history', other)).body.insights).toEqual([]);

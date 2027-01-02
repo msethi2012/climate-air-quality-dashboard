@@ -35,7 +35,7 @@ export default defineConfig({
       DEMO_USER_EMAIL: 'demo@example.com',
       DEMO_USER_PASSWORD: 'ClimateDemo123!',
       PORT: String(port),
-      ENABLED_MODULES: 'climate,insights',
+      ENABLED_MODULES: 'climate,insights,history',
     },
   },
 });

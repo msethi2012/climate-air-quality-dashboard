@@ -59,7 +59,7 @@ const schema = z.object({
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
   CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(86400).default(600),
   TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
-  ENABLED_MODULES: z.string().default('climate,insights'),
+  ENABLED_MODULES: z.string().default('climate,insights,history'),
 });
 
 export interface Settings {
