@@ -4,11 +4,13 @@ import { AuthScreen } from './AuthScreen';
 import { getFrontendModule, registerFrontendModule } from './modules/registry';
 import { ClimateDashboard } from './modules/ClimateDashboard';
 import { Insights } from './modules/Insights';
+import { HistoricalClimate } from './modules/HistoricalClimate';
 import type { Health, Location, ModuleInfo, User } from './types';
 
 // Register frontend views to match the backend module ids.
 registerFrontendModule({ id: 'climate', shortTitle: 'Weather & Air Quality', icon: '◈', component: ClimateDashboard });
 registerFrontendModule({ id: 'insights', shortTitle: 'AI Climate Insights', icon: '✦', component: Insights });
+registerFrontendModule({ id: 'history', shortTitle: 'Historical climate trends', icon: '◷', component: HistoricalClimate });
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);

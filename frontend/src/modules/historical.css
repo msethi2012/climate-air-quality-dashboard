@@ -1,0 +1,21 @@
+.historical-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; }
+.historical-filters label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; }
+.historical-filters label:first-child { flex: 1; min-width: 200px; }
+.historical-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.historical-metrics .metric-value { font-size: 30px; }
+.historical-chart { width: 100%; height: auto; display: block; }
+.historical-chart text { fill: #6c7e76; font-size: 11px; }
+.historical-toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.historical-toggle button { border: 1px solid #dce5dc; background: white; border-radius: 8px; padding: 8px 10px; font-size: 12px; cursor: pointer; }
+.historical-toggle button.active { background: #e4f0df; color: #164c3d; font-weight: 600; }
+.historical-note { margin-top: 16px; }
+.historical-seasons { display: grid; grid-template-columns: repeat(12, minmax(36px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+.historical-month { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #6c7e76; }
+.historical-month strong { color: #234d40; font-weight: 600; }
+.historical-month-bar { height: 120px; width: 100%; max-width: 42px; display: flex; align-items: end; background: #f1f5f4; border-radius: 5px; overflow: hidden; }
+.historical-month-bar > div { width: 100%; background: #789ac6; border-radius: 5px 5px 0 0; }
+@media (max-width: 1000px) { .historical-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+ .historical-filters > * { flex: 1 1 40%; }
+ .historical-metrics .metric-value { font-size: 25px; }
+}
